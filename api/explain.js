@@ -1,0 +1,80 @@
+const LABELS = {
+  "radius_worst": "Radius (worst)",
+  "concave points_mean": "Concave points (mean)",
+  "area_se": "Area (SE)",
+  "concavity_worst": "Concavity (worst)",
+  "compactness_mean": "Compactness (mean)",
+  "texture_worst": "Texture (worst)",
+  "concave points_se": "Concave points (SE)",
+  "smoothness_worst": "Smoothness (worst)",
+};
+
+const num = (v) => typeof v === "number" && Number.isFinite(v);
+
+module.exports = async function handler(req, res) {
+  if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
+
+  const key = process.env.GROQ_API_KEY;
+  if (!key) return res.status(503).json({ error: "GROQ_API_KEY is not set on the server" });
+
+  let b = req.body;
+  if (typeof b === "string") { try { b = JSON.parse(b); } catch { b = null; } }
+  if (!b || !num(b.prob) || b.prob < 0 || b.prob > 1 || !Array.isArray(b.features)) {
+    return res.status(400).json({ error: "Bad request" });
+  }
+  const feats = b.features
+    .filter((f) => LABELS[f?.key] && num(f.value) && num(f.shap) && num(f.lime))
+    .slice(0, 8);
+  if (feats.length !== 8) return res.status(400).json({ error: "Expected 8 valid features" });
+  const lang = b.lang === "en" ? "en" : "bn";
+
+  const cls = b.prob >= 0.5 ? "Malignant" : "Benign";
+  const lines = feats
+    .slice()
+    .sort((a, c) => Math.abs(c.shap) - Math.abs(a.shap))
+    .map((f) => {
+      const d = f.shap > 0 ? "pushes toward MALIGNANT" : "pushes toward BENIGN";
+      return `- ${LABELS[f.key]} = ${f.value}: SHAP ${f.shap.toFixed(3)} (${d}), LIME ${f.lime.toFixed(3)}`;
+    })
+    .join("\n");
+
+  const system =
+    "You explain the output of a breast-cancer classifier (Wisconsin Diagnostic dataset, XGBoost) to a student. " +
+    "RULES: use ONLY the numbers given; never invent values, thresholds or medical facts; " +
+    "positive SHAP/LIME = pushes toward Malignant, negative = toward Benign; larger |value| = stronger push; " +
+    "if SHAP and LIME disagree on a feature, say so briefly; do NOT give a diagnosis or medical advice; " +
+    "write 4-6 short sentences of plain text (no markdown, no bullet symbols); end by saying this explains the model, not the patient's real condition. " +
+    (lang === "bn"
+      ? "Write in simple Bangla (Bengali). Keep feature names and numbers in English."
+      : "Write in simple English.");
+
+  const user = `Model prediction: ${cls}, P(malignant) = ${b.prob.toFixed(4)}.\nFeatures, sorted by |SHAP|:\n${lines}`;
+
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 8000);
+  try {
+    const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      signal: ctrl.signal,
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+      body: JSON.stringify({
+        model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
+        temperature: 0.2,
+        max_tokens: 450,
+        messages: [{ role: "system", content: system }, { role: "user", content: user }],
+      }),
+    });
+    if (!r.ok) {
+      const msg = r.status === 429 ? "Free limit reached, try again in a minute" : `Groq error ${r.status}`;
+      return res.status(502).json({ error: msg });
+    }
+    const data = await r.json();
+    const text = data?.choices?.[0]?.message?.content?.trim();
+    if (!text) return res.status(502).json({ error: "Empty answer" });
+    return res.status(200).json({ text });
+  } catch (e) {
+    return res.status(504).json({ error: e.name === "AbortError" ? "Timed out" : "Request failed" });
+  } finally {
+    clearTimeout(timer);
+  }
+};
