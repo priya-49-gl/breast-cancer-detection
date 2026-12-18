@@ -56,6 +56,31 @@ module.exports = async function handler(req, res) {
 
   const user = `Model prediction: ${cls}, P(malignant) = ${b.prob.toFixed(4)}.\nFeatures, sorted by |SHAP|:\n${lines}`;
 
+  // ---- optional chat mode: the user asked their own question ----
+  let messages = [{ role: "system", content: system }, { role: "user", content: user }];
+  if (typeof b.question === "string" && b.question.trim()) {
+    const question = b.question.trim().slice(0, 300);
+    const history = (Array.isArray(b.history) ? b.history : [])
+      .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
+      .slice(-6)
+      .map((m) => ({ role: m.role, content: m.content.slice(0, 1500) }));
+    const chatSystem =
+      "You are a helpful tutor inside a web app that shows a breast-cancer classifier result (WDBC dataset, XGBoost, SHAP and LIME). " +
+      "You are given this patient's numbers below. Answer the user's question using ONLY those numbers plus general explanations of what SHAP, LIME, the features and the model mean. " +
+      "Never invent numbers. You cannot re-run the model: for what-if questions, explain only the direction suggested by the SHAP sign and say the exact new result needs a new prediction. " +
+      "Do NOT diagnose and do NOT give medical or treatment advice; for health concerns say to consult a doctor. " +
+      "If the question is unrelated to this result, say you can only discuss this result. " +
+      "Keep it to 3-6 short sentences of plain text (no markdown). " +
+      "Reply in the same language as the question (Bangla or English); keep feature names and numbers in English.";
+    messages = [
+      { role: "system", content: chatSystem },
+      { role: "user", content: "Patient data:\n" + user },
+      { role: "assistant", content: "Understood. I will answer questions about this result." },
+      ...history,
+      { role: "user", content: question },
+    ];
+  }
+
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 8000); // Vercel Hobby functions stop at ~10s
   try {
@@ -68,7 +93,7 @@ module.exports = async function handler(req, res) {
         temperature: 0.2,
         max_tokens: 1500,
         ...(MODEL.startsWith("openai/gpt-oss") ? { reasoning_effort: "low" } : {}),
-        messages: [{ role: "system", content: system }, { role: "user", content: user }],
+        messages,
       }),
     });
     if (!r.ok) {
