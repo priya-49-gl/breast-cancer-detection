@@ -1,3 +1,7 @@
+// Vercel serverless function: POST /api/explain
+// Sends ONLY the 8 feature values + SHAP/LIME numbers to Groq (free tier)
+// and returns a plain-language explanation. The API key stays on the server.
+
 const LABELS = {
   "radius_worst": "Radius (worst)",
   "concave points_mean": "Concave points (mean)",
@@ -9,6 +13,7 @@ const LABELS = {
   "smoothness_worst": "Smoothness (worst)",
 };
 
+const MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
 const num = (v) => typeof v === "number" && Number.isFinite(v);
 
 module.exports = async function handler(req, res) {
@@ -17,6 +22,7 @@ module.exports = async function handler(req, res) {
   const key = process.env.GROQ_API_KEY;
   if (!key) return res.status(503).json({ error: "GROQ_API_KEY is not set on the server" });
 
+  // ---- validate input (never trust the browser) ----
   let b = req.body;
   if (typeof b === "string") { try { b = JSON.parse(b); } catch { b = null; } }
   if (!b || !num(b.prob) || b.prob < 0 || b.prob > 1 || !Array.isArray(b.features)) {
@@ -51,16 +57,17 @@ module.exports = async function handler(req, res) {
   const user = `Model prediction: ${cls}, P(malignant) = ${b.prob.toFixed(4)}.\nFeatures, sorted by |SHAP|:\n${lines}`;
 
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 8000);
+  const timer = setTimeout(() => ctrl.abort(), 8000); // Vercel Hobby functions stop at ~10s
   try {
     const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       signal: ctrl.signal,
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
       body: JSON.stringify({
-        model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
+        model: MODEL,
         temperature: 0.2,
-        max_tokens: 450,
+        max_tokens: 1500,
+        ...(MODEL.startsWith("openai/gpt-oss") ? { reasoning_effort: "low" } : {}),
         messages: [{ role: "system", content: system }, { role: "user", content: user }],
       }),
     });
