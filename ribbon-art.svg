@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" role="img" aria-label="Pink awareness ribbon with leaves">
+<defs><linearGradient id="r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7a6c8"/><stop offset="1" stop-color="#d12a82"/></linearGradient>
+<linearGradient id="l" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f6b6d0"/><stop offset="1" stop-color="#ec7fae"/></linearGradient></defs>
+<circle cx="150" cy="150" r="130" fill="#ffe3ee"/>
+<g fill="url(#l)" opacity=".85"><path d="M236 250c-30-6-48-30-44-70 30 4 50 28 44 70Z"/><path d="M262 214c-26 0-44-16-48-50 28 0 46 18 48 50Z"/><path d="M226 286c-28 4-52-8-58-40 30-6 54 10 58 40Z"/><path d="M60 262c26-8 40-30 34-62-28 8-40 30-34 62Z"/><path d="M36 214c24-2 38-18 38-46-24 4-38 22-38 46Z"/></g>
+<g fill="none" stroke="url(#r)" stroke-width="30" stroke-linecap="round" stroke-linejoin="round">
+<path d="M150 50c40 0 54 40 30 76-18 28-44 60-58 116"/><path d="M150 50c-40 0-54 40-30 76 18 28 48 64 66 116"/></g>
+<path d="M146 46c26 2 38 22 30 44" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="4" stroke-linecap="round"/>
+<g fill="#fff"><path d="M60 80l4 10 10 4-10 4-4 10-4-10-10-4 10-4Z"/><path d="M246 90l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z"/></g>
+</svg>

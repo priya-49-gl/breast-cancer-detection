@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 240" role="img" aria-label="Friendly AI assistant robot">
+<defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#f4dbe8"/></linearGradient>
+<linearGradient id="v" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a2a78"/><stop offset="1" stop-color="#1c1450"/></linearGradient></defs>
+<g fill="none" stroke="#f3a5c8" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" opacity=".7"><path d="M222 60c14 0 18 18 8 30-8 10-18 22-24 46"/><path d="M222 60c-14 0-18 18-8 30 8 10 20 24 28 46"/></g>
+<rect x="30" y="14" width="92" height="52" rx="22" fill="#fff" stroke="#f1d3e1" stroke-width="2"/><path d="M92 64l14 16 2-16Z" fill="#fff"/>
+<g fill="#4a5cf0"><circle cx="58" cy="40" r="7"/><circle cx="76" cy="40" r="7"/><circle cx="94" cy="40" r="7"/></g>
+<line x1="150" y1="64" x2="150" y2="84" stroke="#c9a7ba" stroke-width="5" stroke-linecap="round"/><circle cx="150" cy="60" r="8" fill="#e5588f"/>
+<rect x="100" y="84" width="100" height="78" rx="30" fill="url(#b)" stroke="#f1d3e1" stroke-width="2"/>
+<rect x="110" y="96" width="80" height="52" rx="22" fill="url(#v)"/>
+<path d="M128 112q8-9 16 0M156 112q8-9 16 0" fill="none" stroke="#7cf0ff" stroke-width="5" stroke-linecap="round"/>
+<path d="M136 128q14 12 28 0" fill="none" stroke="#7cf0ff" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="116" cy="136" rx="6" ry="4" fill="#f58bb8" opacity=".7"/><ellipse cx="184" cy="136" rx="6" ry="4" fill="#f58bb8" opacity=".7"/>
+<rect x="116" y="164" width="68" height="62" rx="24" fill="url(#b)" stroke="#f1d3e1" stroke-width="2"/>
+<rect x="84" y="176" width="26" height="14" rx="7" fill="#fff" stroke="#f1d3e1" stroke-width="2"/><rect x="190" y="176" width="26" height="14" rx="7" fill="#fff" stroke="#f1d3e1" stroke-width="2"/>
+<g transform="translate(150 196)" fill="none" stroke="#d12a82" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0c-7-8-11-13-10-19 1-4 5-7 10-7s9 3 10 7c1 6-3 11-10 19Z"/><path d="M-2 -1l-9 20M2 -1l9 20"/></g>
+<g fill="#fff"><path d="M236 170l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z"/></g>
+</svg>
