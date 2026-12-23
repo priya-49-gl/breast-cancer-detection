@@ -3,133 +3,218 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Breast Cancer Predictor</title>
-  <meta name="description" content="WDBC breast cancer prediction with an XGBoost model, explained with SHAP and LIME." />
+  <title>BreastCare AI · Detect, understand, care</title>
+  <meta name="description" content="BreastCare AI: explainable breast cancer prediction (WDBC, XGBoost) with SHAP and LIME. For research and education." />
+  <meta name="theme-color" content="#c81e78" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23c81e78'/%3E%3Cpath d='M22 54c6-12 14-22 17-32 2-8-3-13-8-13s-10 5-7 13c3 10 11 20 17 32' fill='none' stroke='white' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="rib" viewBox="0 0 64 64"><path d="M23 54c5-9 9-15 13-22M41 54c-5-9-9-15-13-22" fill="none" stroke="#e0488f" stroke-width="7" stroke-linecap="round"/><path d="M32 32c-7-8-11-13-10-19 1-5 5-7 10-7s9 2 10 7c1 6-3 11-10 19Z" fill="none" stroke="#e0488f" stroke-width="7" stroke-linejoin="round"/></symbol></defs></svg>
+  <a class="skip" href="#main">Skip to content</a>
+
   <header class="topbar">
     <div class="wrap topbar-inner">
-      <div class="brand">
-        <span class="brand-mark" aria-hidden="true"></span>
-        <div>
-          <h1>Breast Cancer Predictor</h1>
-          <p class="sub">WDBC · GA-selected features · <span id="model-name">XGBoost</span></p>
-        </div>
-      </div>
-      <nav class="steps" aria-label="Steps">
-        <a href="#input" class="step active" data-step="input"><b>1</b> Patient features</a>
-        <a href="#result" class="step" data-step="result"><b>2</b> Prediction &amp; explanation</a>
+      <a class="brand" href="#home" aria-label="BreastCare AI, home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6c-9 0-15 6-13 14 2 8 9 14 13 22 4-8 11-14 13-22 2-8-4-14-13-14Z" fill="none" stroke="currentColor" stroke-width="0"/><path d="M23 54c5-9 9-15 13-22M41 54c-5-9-9-15-13-22" fill="none" stroke="url(#rg)" stroke-width="7" stroke-linecap="round"/><path d="M32 32c-7-8-11-13-10-19 1-5 5-7 10-7s9 2 10 7c1 6-3 11-10 19Z" fill="none" stroke="url(#rg)" stroke-width="7" stroke-linejoin="round"/><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f06aa8"/><stop offset="1" stop-color="#b3146b"/></linearGradient></defs></svg></span>
+        <span class="brand-text">
+          <b>BreastCare <em>AI</em></b>
+          <small>Detect · Understand · Care</small>
+        </span>
+      </a>
+      <nav class="mainnav" aria-label="Main">
+        <a href="#home" data-nav="home">Home</a>
+        <a href="#detect" data-nav="detect">Detection</a>
+        <a href="#explain" data-nav="explain">Explanation</a>
+        <a href="#ask" data-nav="ask">Ask AI</a>
+        <a href="#about" data-nav="about">About</a>
       </nav>
+      <a class="btn primary nav-cta" href="#detect">Get Started <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
     </div>
   </header>
 
-  <main class="wrap">
-    <!-- ================= PAGE 1: INPUT ================= -->
-    <section id="page-input" class="page">
-      <div class="page-head">
-        <div>
-          <h2>Patient features</h2>
-          <p class="muted">Enter the 8 features the model was trained on (same units as <code>data.csv</code>), or upload a one-row CSV.</p>
+  <main id="main">
+    <!-- ============ HOME ============ -->
+    <section id="page-home" class="page home">
+      <div class="wrap">
+        <div class="landing">
+          <div class="landing-copy">
+            <span class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.6-9.3-9.2C1.1 8.5 3 5 6.4 5c2 0 3.6 1.1 4.6 2.7h2C14 6.100 15.600 5 17.600 5 21 5 22.900 8.500 21.300 11.800 19 16.400 12 21 12 21Z"/></svg>AI-Powered Healthcare Solution</span>
+            <h1 class="site-title">Breast Cancer Detection <em>and Explanation with AI</em></h1>
+            <p class="lead">Early detection saves lives. Our AI-powered system helps you predict breast cancer risk and understand your prediction through explainable AI techniques like <b>SHAP</b> and <b>LIME</b>.</p>
+            <div class="hero-cta">
+              <a class="btn primary lg" href="#detect" id="btn-start">Start Detection <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+              <a class="btn ghost lg" href="#about">Learn More <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg></a>
+            </div>
+          </div>
+          <div class="landing-art">
+            <span class="blob b1" aria-hidden="true"></span><span class="blob b2" aria-hidden="true"></span>
+            <svg class="float f-ribbon" viewBox="0 0 64 64" aria-hidden="true"><use href="#rib"/></svg>
+            <span class="sparkle sp1" aria-hidden="true">✦</span><span class="sparkle sp2" aria-hidden="true">✦</span><span class="sparkle sp3" aria-hidden="true">✦</span>
+            <figure class="portrait"><img src="hero-woman.jpg" alt="Smiling woman in a white coat wearing a pink awareness ribbon" width="544" height="568" /></figure>
+            <div class="float-card fc1"><b>97.4%</b><span>Test accuracy</span></div>
+            <div class="float-card fc2"><b>SHAP + LIME</b><span>Explained in words</span></div>
+            <div class="float-card fc3"><i></i><span>Runs in your browser</span></div>
+          </div>
         </div>
-        <div class="head-actions">
-          <label class="btn ghost" for="csv-file">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 20h16"/></svg>
-            Upload CSV
-          </label>
-          <input id="csv-file" type="file" accept=".csv,text/csv" hidden />
-          <button class="btn ghost" id="btn-template" type="button">CSV template</button>
-        </div>
+
+        <ul class="strip" aria-label="Highlights">
+          <li><span class="s-ico"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.500 3.200 7.800 8 9 4.800-1.200 8-4.500 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg></span><b>AI-Powered</b><span>Prediction</span></li>
+          <li><span class="s-ico"><svg viewBox="0 0 24 24"><path d="M4 20V10m5 10V4m5 16v-7m5 7V8"/></svg></span><b>Explainable AI</b><span>(SHAP &amp; LIME)</span></li>
+          <li><span class="s-ico"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.600-9.300-9.200C1.100 8.500 3 5 6.400 5c2 0 3.600 1.100 4.600 2.700h2C14 6.100 15.600 5 17.600 5 21 5 22.900 8.500 21.300 11.800 19 16.400 12 21 12 21Z"/></svg></span><b>Ask Questions</b><span>with AI</span></li>
+          <li><span class="s-ico"><svg viewBox="0 0 24 24"><path d="M5 19c8 0 14-5 14-14-9 0-14 5-14 14Zm0 0c2-5 5-8 9-10"/></svg></span><b>Better Awareness</b><span>for a Healthier Life</span></li>
+        </ul>
       </div>
 
-      <div id="csv-msg" class="notice" hidden></div>
-
-      <div class="examples">
-        <span class="muted small">Try an example from the test set:</span>
-        <div id="example-buttons" class="chips"></div>
+      <div class="wrap">
+        <section class="block" id="how" aria-labelledby="how-h">
+          <div class="block-head"><span class="kicker">How it works</span><h2 id="how-h">Four simple steps</h2></div>
+          <ol class="flow">
+            <li><span class="flow-n">1</span><b>Detection</b><p>Type eight measurements or upload a one-row CSV.</p></li>
+            <li><span class="flow-n">2</span><b>Prediction</b><p>Benign or Malignant, with a risk ring.</p></li>
+            <li><span class="flow-n">3</span><b>Explanation</b><p>Top factors, SHAP waterfall and LIME rules.</p></li>
+            <li><span class="flow-n">4</span><b>Ask AI</b><p>Get a plain-language answer to your own question.</p></li>
+          </ol>
+        </section>
+        <section class="care-band">
+          <div>
+            <h2>Early detection saves lives</h2>
+            <p>This tool is for learning and research. If you notice a lump or any change in your breast, please see a doctor, no matter what any prediction says.</p>
+          </div>
+          <a class="btn primary lg" href="#detect">Start Detection</a>
+        </section>
       </div>
+    </section>
 
-      <form id="feature-form" novalidate>
-        <div id="fields" class="fields"></div>
+    <!-- ============ DETECTION ============ -->
+    <section id="page-detect" class="page" hidden>
+      <div class="wrap">
+        <div class="center-head">
+          <span class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>AI Prediction</span>
+          <h2>Breast Cancer Risk Detection</h2>
+          <p class="muted">Enter the required tumour measurement features to generate an AI-powered prediction.</p>
+        </div>
+        <div class="detect-grid">
+          <div><form id="feature-form" class="panel" novalidate>
+        <div class="panel-head">
+          <div>
+            <h3>Measurements</h3>
+            <p class="muted">Type a value or drag the slider. Hover the <b>i</b> icon to see what each one means.</p>
+          </div>
+          <div class="head-actions">
+            <label class="btn ghost" for="csv-file">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 20h16"/></svg>
+              Upload CSV
+            </label>
+            <input id="csv-file" type="file" accept=".csv,text/csv" hidden />
+            <button class="btn ghost" id="btn-template" type="button">CSV template</button>
+          </div>
+        </div>
+
+        <div id="csv-msg" class="notice" hidden></div>
+
+        <div class="examples">
+          <span class="muted small">Quick start with a test-set example:</span>
+          <div id="example-buttons" class="chips"></div>
+        </div>
+
+        <div class="progress" aria-live="polite">
+          <div class="progress-track"><div class="progress-bar" id="progress-bar"></div></div>
+          <span id="progress-text">0 of 8 filled</span>
+        </div>
+
+        <div id="fields" class="groups"></div>
+
         <div class="form-actions">
-          <button type="button" class="btn ghost" id="btn-clear">Clear</button>
-          <button type="submit" class="btn primary" id="btn-predict">
+          <button type="button" class="btn ghost" id="btn-clear">Clear all</button>
+          <button type="submit" class="btn primary lg" id="btn-predict">
             Predict &amp; explain
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
           </button>
         </div>
-      </form>
+      </form></div>
+          <aside class="detect-side">
+            <img class="side-art" src="ribbon-art.svg" alt="" width="300" height="300" />
+            <div class="info-card">
+              <h3><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg>About These Features</h3>
+              <p>These 8 features are measurements from a fine-needle aspirate image of a breast mass. Our AI model, built on the Wisconsin Diagnostic Breast Cancer data, uses them to tell benign from malignant samples. Hover the <b>i</b> icon on any field to see what it means.</p>
+            </div>
+            <div class="info-card tips"><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.500c.700.700 1 1.500 1 2.500h6c0-1 .300-1.800 1-2.500A6 6 0 0 0 12 3Z"/></svg>Quick tips</h3>
+              <ul><li>Use the <b>example</b> buttons to try the app instantly.</li><li>Type a value or drag the slider.</li><li>Values come from the same units as the WDBC dataset.</li></ul></div>
+          </aside>
+        </div>
+      </div>
     </section>
 
-    <!-- ================= PAGE 2: RESULT ================= -->
-    <section id="page-result" class="page" hidden>
-      <div class="page-head">
-        <div>
-          <h2>Prediction &amp; explanation</h2>
-          <p class="muted">Model output for this patient, with SHAP and LIME feature impacts.</p>
+    <!-- ============ EXPLANATION (result + why) ============ -->
+    <section id="page-explain" class="page" hidden>
+      <div class="wrap">
+        <div class="gate" data-gate hidden>
+          <img src="ribbon-art.svg" alt="" width="180" height="180" />
+          <h2>No prediction yet</h2>
+          <p class="muted">Enter the 8 features first, then the result and its explanation will appear here.</p>
+          <a class="btn primary lg" href="#detect">Go to Detection</a>
         </div>
-        <div class="head-actions">
-          <button class="btn ghost" id="btn-back" type="button">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6 6-6-6 6-6"/></svg>
-            Edit features
-          </button>
-          <button class="btn ghost" id="btn-print" type="button">Print / PDF</button>
-        </div>
-      </div>
 
-      <div id="verdict" class="verdict"></div>
+        <div class="gated">
+          <div class="success-banner"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7.500 12.500 3 3 6-6.500"/></svg>Prediction completed successfully!</div>
 
-      <div class="grid2">
-        <article class="card">
-          <header class="card-head">
-            <h3>SHAP · feature impact</h3>
-            <span class="tag">TreeExplainer · log-odds</span>
-          </header>
-          <p class="muted small">How each feature pushed this patient's score away from the model's average. Bars add up exactly from the base value to the final output.</p>
-          <div id="shap-chart" class="chart"></div>
-          <div id="shap-foot" class="chart-foot"></div>
-        </article>
+          <div id="verdict" class="verdict"></div>
 
-        <article class="card">
-          <header class="card-head">
-            <h3>LIME · local rules</h3>
-            <span class="tag">5,000 samples · Ridge</span>
-          </header>
-          <p class="muted small">A simple linear model fitted around this patient. Each rule's weight is its effect on the probability of malignancy.</p>
-          <div id="lime-chart" class="chart"></div>
-          <div id="lime-foot" class="chart-foot"></div>
-        </article>
-      </div>
+          <div class="section-bar"><h3 class="section-title">Top reasons</h3></div>
+          <div id="drivers" class="drivers"></div>
 
-      <article class="card explain-card">
+          
+
+      
+
+          <div class="section-bar"><h3 class="section-title">Explainable AI</h3></div>
+          <div class="grid2 xai">
+            <article class="card card-shap">
+              <header class="card-head"><div><span class="xai-badge shap">SHAP</span><h3>SHAP Explanation</h3></div>
+                <details class="tech"><summary>About</summary><p>TreeExplainer on the XGBoost model. Bars show each feature's push in log-odds. Right = towards Malignant, left = towards Benign.</p></details></header>
+              <p class="muted small">Feature importance for this patient, strongest first.</p>
+              <div id="shap-bars" class="chart"></div>
+            </article>
+            <article class="card card-lime">
+              <header class="card-head"><div><span class="xai-badge lime">LIME</span><h3>LIME Explanation</h3></div>
+                <details class="tech"><summary>About</summary><p>A simple linear model (Ridge) fitted on 5,000 perturbed samples around this patient. Weights are effects on the malignancy probability.</p></details></header>
+              <p class="muted small">Plain rules and how much each one adds to the malignancy probability.</p>
+              <div id="lime-chart" class="chart"></div>
+              <div id="lime-foot" class="chart-foot"></div>
+            </article>
+          </div>
+
+          
+
+          <article class="card explain-card">
         <header class="card-head">
-          <h3>Explanation in words</h3>
+          <div>
+            <h3>Understand Your Prediction</h3>
+            <p class="muted small">The most influential features, explained in simple language. Built from this patient's real SHAP and LIME values.</p>
+          </div>
           <div class="seg" role="group" aria-label="Language">
             <button type="button" class="seg-btn active" data-lang="bn">বাংলা</button>
             <button type="button" class="seg-btn" data-lang="en">English</button>
           </div>
         </header>
-        <p class="muted small">Built from this patient's SHAP and LIME values. Works offline, no API needed.</p>
         <div id="explain-basic" class="explain-text"></div>
 
-        <div class="ai-box">
+        <div class="ai-box" id="summary-ai">
           <div class="ai-head">
             <b>AI explanation</b> <span class="tag">Groq · free LLM</span>
             <button type="button" class="btn ghost" id="btn-ai">Ask AI to explain</button>
           </div>
           <div id="ai-out" class="explain-text" aria-live="polite"></div>
-          <p class="muted small" id="ai-note">Pressing the button sends only the 8 feature values and their SHAP/LIME numbers to Groq. AI text can contain mistakes.</p>
+          <p class="muted small" id="ai-note">Pressing the button, or sending a question, shares only the 8 feature values and their SHAP/LIME numbers with Groq. AI text can contain mistakes.</p>
         </div>
       </article>
 
-      <article class="card">
-        <header class="card-head">
-          <h3>Feature summary</h3>
-          <span class="tag">SHAP vs LIME</span>
-        </header>
+          <details class="card table-card">
+        <summary><h3>Feature summary table</h3><span class="tag">SHAP vs LIME</span></summary>
         <div class="table-wrap">
           <table id="summary-table">
             <thead>
@@ -138,14 +223,73 @@
             <tbody></tbody>
           </table>
         </div>
-      </article>
+      </details>
+
+      
+
+
+          <div class="page-nav">
+            <a class="btn ghost" href="#detect">← Edit features</a>
+            <span class="nav-right">
+              <button class="btn ghost" id="btn-print" type="button">Print / PDF</button>
+              <a class="btn primary" href="#ask">Ask AI about this →</a>
+            </span>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <footer class="foot">
-      <div id="metrics" class="metrics"></div>
-      <p class="disclaimer">For research and education only. This tool is not a medical device and must not be used to diagnose or treat any patient. Prediction, SHAP and LIME run in your browser. Data leaves it only if you press “Ask AI to explain”.</p>
-    </footer>
+    <!-- ============ ASK AI ============ -->
+    <section id="page-ask" class="page" hidden>
+      <div class="wrap">
+        <div class="ask-head">
+          <div>
+            <span class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13v1m6-1v1"/></svg>Ask Our AI Assistant</span>
+            <h2>Have Any Questions?</h2>
+            <p class="muted">Ask anything about breast cancer detection, AI predictions and model explanations.</p>
+          </div>
+          <img src="robot.svg" alt="" width="260" height="240" />
+        </div>
+        <div class="gate" data-gate hidden>
+          <h2>Run a detection first</h2>
+          <p class="muted">The assistant answers questions about a specific result, so enter the 8 features first.</p>
+          <a class="btn primary lg" href="#detect">Go to Detection</a>
+        </div>
+        <div class="gated">
+          <div id="ask-host" class="ask-panel"></div>
+          <p class="muted small ask-note">Sending a question shares only the 8 feature values and their SHAP/LIME numbers with Groq. AI text can contain mistakes.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ABOUT ============ -->
+    <section id="page-about" class="page" hidden>
+      <div class="wrap">
+        <div class="center-head">
+          <span class="eyebrow">About</span>
+          <h2>About BreastCare AI</h2>
+          <p class="muted">What the model is, what it was trained on, and what it cannot do.</p>
+        </div>
+        <section class="model-card">
+        <div class="mc-head">
+          <h3>About this model</h3>
+          <span class="tag">Test-set performance</span>
+        </div>
+        <div id="metrics" class="metrics"></div>
+        <div class="facts">
+          <div><b>Data</b><p>Wisconsin Diagnostic Breast Cancer, 569 samples, measurements from fine-needle aspirate images.</p></div>
+          <div><b>Features</b><p>30 measurements reduced to 8 by a genetic algorithm.</p></div>
+          <div><b>Limits</b><p>One public dataset, not clinically validated. Values must be measured the same way as in the dataset.</p></div>
+        </div>
+      </section>
+        <p class="disclaimer">For research and education only. This tool is not a medical device and must not be used to diagnose or treat any patient. Prediction, SHAP and LIME run in your browser. Data leaves it only if you press “Ask AI to explain” or send a question to the AI. Model: <span id="model-name">XGBoost</span>.</p>
+      </div>
+    </section>
   </main>
+
+  <footer class="site-foot">
+    <div class="wrap"><b>BreastCare AI</b> · Detect · Understand · Care · For research and education only, not medical advice.</div>
+  </footer>
 
   <script type="module" src="app.js"></script>
 </body>
