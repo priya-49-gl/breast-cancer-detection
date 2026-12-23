@@ -13,6 +13,21 @@ const META = {
   "concave points_se":   ["Concave points (SE)",    "Standard error of the number of concave points"],
   "smoothness_worst":    ["Smoothness (worst)",     "Local variation in radius lengths (worst)"],
 };
+const GROUPS = [
+  { title: "Size", note: "How large the cell nuclei are", icon: "size", keys: ["radius_worst", "area_se"] },
+  { title: "Shape", note: "How irregular and indented the contour is", icon: "shape", keys: ["concave points_mean", "concavity_worst", "compactness_mean", "concave points_se"] },
+  { title: "Texture & smoothness", note: "Surface variation of the nuclei", icon: "texture", keys: ["texture_worst", "smoothness_worst"] },
+];
+const ICONS = {
+  size: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  shape: '<path d="M12 3 20 7.5v9L12 21 4 16.5v-9L12 3Z"/>',
+  texture: '<path d="M4 4h16v16H4zM4 12h16M12 4v16"/>',
+  up: '<path d="M12 19V5m-6 6 6-6 6 6"/>',
+  down: '<path d="M12 5v14m-6-6 6 6 6-6"/>',
+  warn: '<path d="M12 4 3 20h18L12 4Zm0 6v5m0 3h.01"/>',
+  ok: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+};
+const svg = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
 const label = (f) => (META[f] ? META[f][0] : f);
 const norm = (s) => String(s).trim().toLowerCase().replace(/^"|"$/g, "").replace(/[\s_]+/g, "_");
 const fmt = (v) => (v === 0 ? "0" : Math.abs(v) >= 100 ? v.toFixed(1) : Math.abs(v) >= 10 ? v.toFixed(2) : Math.abs(v) >= 1 ? v.toFixed(3) : v.toFixed(4));
@@ -41,32 +56,71 @@ async function init() {
   route();
 }
 
+function fieldHTML(f) {
+  const i = model.features.indexOf(f);
+  const r = model.ranges[f];
+  const [name, desc] = META[f] || [f, ""];
+  return `
+    <div class="field">
+      <div class="field-top">
+        <label for="f${i}">${name}</label>
+        <button type="button" class="info" data-tip="${desc}" aria-label="About ${name}: ${desc}">i</button>
+        <span class="key">${f}</span>
+      </div>
+      <input id="f${i}" name="${f}" type="number" step="any" inputmode="decimal" placeholder="e.g. ${fmt(r.median)}" required />
+      <input id="s${i}" class="slider idle" type="range" min="${r.min}" max="${r.max}" step="any" value="${r.median}" aria-label="${name} slider" />
+      <div class="range"><span>${fmt(r.min)}</span><span class="out" id="w${i}"></span><span>${fmt(r.max)}</span></div>
+    </div>`;
+}
+
 function buildFields() {
-  $("#fields").innerHTML = model.features
-    .map((f, i) => {
-      const r = model.ranges[f];
-      const [name, desc] = META[f] || [f, ""];
-      return `
-      <div class="field">
-        <div class="field-top">
-          <label for="f${i}">${name}</label>
-          <span class="key">${f}</span>
+  const groups = GROUPS.map((g) => ({ ...g, keys: g.keys.filter((k) => model.features.includes(k)) })).filter((g) => g.keys.length);
+  const used = new Set(groups.flatMap((g) => g.keys));
+  const rest = model.features.filter((f) => !used.has(f));
+  if (rest.length) groups.push({ title: "Other features", note: "", icon: "shape", keys: rest });
+
+  $("#fields").innerHTML = groups
+    .map((g) => `
+      <section class="group">
+        <div class="group-head">
+          <span class="group-ico">${svg(g.icon)}</span>
+          <div><h3>${g.title}</h3>${g.note ? `<p>${g.note}</p>` : ""}</div>
         </div>
-        <p class="desc">${desc}</p>
-        <input id="f${i}" name="${f}" type="number" step="any" inputmode="decimal"
-               placeholder="median ${fmt(r.median)}" required />
-        <div class="range"><span>train range ${fmt(r.min)} – ${fmt(r.max)}</span><span class="out" id="w${i}"></span></div>
-      </div>`;
-    })
+        <div class="fields">${g.keys.map(fieldHTML).join("")}</div>
+      </section>`)
     .join("");
-  model.features.forEach((_, i) => $(`#f${i}`).addEventListener("input", () => checkRange(i)));
+
+  model.features.forEach((f, i) => {
+    $(`#f${i}`).addEventListener("input", () => checkRange(i));
+    $(`#s${i}`).addEventListener("input", (e) => {
+      $(`#f${i}`).value = String(Number(parseFloat(e.target.value).toPrecision(4)));
+      checkRange(i);
+    });
+  });
+  updateProgress();
 }
 
 function checkRange(i) {
   const f = model.features[i], r = model.ranges[f];
-  const el = $(`#f${i}`), v = parseFloat(el.value);
+  const el = $(`#f${i}`), sl = $(`#s${i}`), v = parseFloat(el.value);
+  const ok = !Number.isNaN(v);
   el.classList.remove("invalid");
-  $(`#w${i}`).textContent = !Number.isNaN(v) && (v < r.min || v > r.max) ? "outside training range" : "";
+  $(`#w${i}`).textContent = ok && (v < r.min || v > r.max) ? "outside training range" : "";
+  sl.classList.toggle("idle", !ok);
+  if (ok) {
+    const c = Math.min(Math.max(v, r.min), r.max);
+    sl.value = c;
+    sl.style.setProperty("--pct", ((c - r.min) / (r.max - r.min || 1)) * 100 + "%");
+  }
+  updateProgress();
+}
+
+function updateProgress() {
+  const n = model.features.filter((_, i) => !Number.isNaN(parseFloat($(`#f${i}`).value))).length;
+  const total = model.features.length;
+  $("#progress-bar").style.width = (n / total) * 100 + "%";
+  $("#progress-text").textContent = n === total ? "All features filled" : `${n} of ${total} filled`;
+  document.querySelector(".progress").classList.toggle("done", n === total);
 }
 
 function buildExamples() {
@@ -81,7 +135,7 @@ function buildExamples() {
 
 function buildMetrics() {
   const m = model.metrics || {};
-  const items = [["Test accuracy", m.accuracy], ["Precision", m.precision], ["Recall", m.recall], ["F1", m.f1], ["ROC-AUC", m.roc_auc]];
+  const items = [["Accuracy", m.accuracy], ["Precision", m.precision], ["Recall", m.recall], ["F1 score", m.f1], ["ROC-AUC", m.roc_auc]];
   $("#metrics").innerHTML = items
     .filter(([, v]) => v !== undefined)
     .map(([k, v]) => `<div class="metric"><b>${(v * 100).toFixed(1)}%</b>${k}</div>`)
@@ -106,7 +160,6 @@ function bindEvents() {
     model.features.forEach((_, i) => { $(`#f${i}`).value = ""; checkRange(i); });
     $("#csv-msg").hidden = true;
   });
-  $("#btn-back").addEventListener("click", () => (location.hash = "#input"));
   $("#btn-print").addEventListener("click", () => window.print());
   $("#btn-template").addEventListener("click", downloadTemplate);
   $("#csv-file").addEventListener("change", async (e) => {
@@ -120,18 +173,19 @@ function bindEvents() {
   window.addEventListener("hashchange", route);
 }
 
+const VIEWS = ["home", "detect", "explain", "ask", "about"];
+let view = "home";
 function route() {
-  const wantResult = location.hash === "#result" && last;
-  $("#page-input").hidden = !!wantResult;
-  $("#page-result").hidden = !wantResult;
-  document.querySelectorAll(".step").forEach((s) => {
-    s.classList.toggle("active", s.dataset.step === (wantResult ? "result" : "input"));
-    if (s.dataset.step === "result") s.classList.toggle("disabled", !last);
-  });
-  window.scrollTo({ top: 0 });
+  const h = location.hash.replace("#", "");
+  view = VIEWS.includes(h) ? h : "home";
+  VIEWS.forEach((v) => { $("#page-" + v).hidden = v !== view; });
+  document.body.dataset.view = view;
+  document.querySelectorAll("[data-gate]").forEach((g) => { g.hidden = !!last; });
+  document.querySelectorAll(".gated").forEach((g) => { g.hidden = !last; });
+  document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("active", a.dataset.nav === view));
+  if (h !== "how") window.scrollTo({ top: 0 });
 }
 
-// ---------------- CSV ----------------
 function parseCsv(text) {
   return text
     .split(/\r?\n/)
@@ -201,38 +255,81 @@ function runPrediction() {
   last = { raw, x, prob, shap, lime, outOfRange };
 
   renderVerdict(last);
-  renderShap(last);
+  renderShapBars(last);
   renderLime(last);
   renderTable(last);
+  renderDrivers(last);
   renderExplain();
-  location.hash = "#result";
+  location.hash = "#explain";
   route();
+  animateGauge();
+}
+
+const RING_R = 54, RING_C = 2 * Math.PI * RING_R;
+
+function gaugeSVG(prob) {
+  return `
+  <svg viewBox="0 0 140 140" role="img" aria-label="Malignancy probability ${(prob * 100).toFixed(1)} percent">
+    <circle cx="70" cy="70" r="${RING_R}" fill="none" stroke="var(--ring-track)" stroke-width="13"/>
+    <circle class="ring" cx="70" cy="70" r="${RING_R}" fill="none" stroke="var(--vc)" stroke-width="13" stroke-linecap="round"
+      stroke-dasharray="${RING_C.toFixed(2)}" stroke-dashoffset="${RING_C.toFixed(2)}" data-off="${(RING_C * (1 - prob)).toFixed(2)}"
+      transform="rotate(-90 70 70)"/>
+  </svg>`;
+}
+
+function animateGauge() {
+  const r = document.querySelector(".ring");
+  if (!r) return;
+  requestAnimationFrame(() => requestAnimationFrame(() => { r.style.strokeDashoffset = r.dataset.off; }));
 }
 
 function renderVerdict({ prob, outOfRange }) {
   const malignant = prob >= 0.5;
-  const color = malignant ? "var(--malig)" : "var(--benign)";
-  const conf = malignant ? prob : 1 - prob;
+  const conf = (malignant ? prob : 1 - prob) * 100;
+  const borderline = prob >= 0.4 && prob <= 0.6;
   $("#verdict").className = "verdict " + (malignant ? "m" : "b");
   $("#verdict").innerHTML = `
-    <div>
-      <div class="label">Model prediction</div>
-      <div class="class">${malignant ? "Malignant" : "Benign"}</div>
-      <div class="conf">${(conf * 100).toFixed(1)}% model confidence</div>
+    <div class="gauge">
+      ${gaugeSVG(prob)}
+      <div class="g-center"><div class="g-num">${(prob * 100).toFixed(1)}%</div><div class="g-cap">Malignancy<br>${malignant ? "(Positive)" : "(Negative)"}</div></div>
     </div>
-    <div>
-      <div class="prob-num">P(malignant) = <b>${prob.toFixed(4)}</b> · threshold 0.5</div>
-      <div class="probbar">
-        <div class="thr"></div>
-        <div class="pin" style="left:${(prob * 100).toFixed(2)}%;background:${color}"></div>
+    <div class="v-main">
+      <div class="v-eyebrow">Model prediction</div>
+      <div class="v-class">${svg(malignant ? "warn" : "ok")}${malignant ? "High Risk Detected!" : "Low Risk Detected"}</div>
+      <p class="v-sub">The model predicts <b>${malignant ? "Malignant" : "Benign"}</b> and is <b>${conf.toFixed(1)}%</b> confident. P(malignant) = ${prob.toFixed(4)}, decision threshold 0.5.</p>
+      <div class="v-flags">
+        ${borderline ? `<span class="pill x">Borderline</span>` : ""}
+        ${outOfRange.length ? `<span class="pill x">Outside training range</span>` : ""}
       </div>
-      <div class="prob-scale"><span>0 · Benign</span><span>0.5</span><span>Malignant · 1</span></div>
-      ${outOfRange.length ? `<p class="muted small" style="margin-top:10px"><span class="pill x">Note</span> ${outOfRange.map(label).join(", ")} ${outOfRange.length > 1 ? "are" : "is"} outside the training range, so this prediction is less reliable.</p>` : ""}
+      ${borderline ? `<p class="v-note">The probability is between 40% and 60%, close to the decision boundary. Treat this result with extra caution and read the explanation below.</p>` : ""}
+      ${outOfRange.length ? `<p class="v-note">${outOfRange.map(label).join(", ")} ${outOfRange.length > 1 ? "are" : "is"} outside the range the model was trained on, so this prediction is less reliable.</p>` : ""}
+      <button type="button" class="btn primary" id="btn-view-exp">View Explanation <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></button>
     </div>`;
+  $("#btn-view-exp").addEventListener("click", () => document.querySelector(".section-bar").scrollIntoView({ behavior: "smooth" }));
+}
+
+function renderDrivers({ raw, shap }) {
+  const max = Math.max(...shap.values.map(Math.abs)) || 1;
+  const order = model.features.map((_, i) => i).sort((a, b) => Math.abs(shap.values[b]) - Math.abs(shap.values[a]));
+  $("#drivers").innerHTML = order.slice(0, 3).map((i, k) => {
+    const s = shap.values[i], m = s > 0, r = Math.abs(s) / max;
+    const st = r >= 0.5 ? "strongly" : r >= 0.2 ? "moderately" : "slightly";
+    return `
+    <article class="driver ${m ? "m" : "b"}">
+      <span class="d-ico">${svg(m ? "up" : "down")}</span>
+      <div class="d-body">
+        <div class="d-rank">#${k + 1} factor</div>
+        <div class="d-name">${label(model.features[i])}</div>
+        <div class="d-val">Value ${fmt(raw[i])} · SHAP ${sgn(s, 2)}</div>
+        <div class="d-dir">Pushes ${st} toward ${m ? "Malignant" : "Benign"}</div>
+        <div class="d-meter"><span style="width:${(r * 100).toFixed(0)}%"></span></div>
+      </div>
+    </article>`;
+  }).join("");
 }
 
 function barChart(rows, max, digits) {
-  const CAP = 40; // % of track half-width used by the largest bar (room for value text)
+  const CAP = 33; // % of track half-width used by the largest bar (room for value text)
   return rows
     .map(({ name, sub, v }) => {
       const w = max ? (Math.abs(v) / max) * CAP : 0;
@@ -246,17 +343,9 @@ function barChart(rows, max, digits) {
     `<div class="bar-row"><div></div><div class="legend"><span class="l">← Benign</span><span class="r">Malignant →</span></div></div>`;
 }
 
-function renderShap({ raw, shap, prob }) {
-  const rows = model.features
-    .map((f, i) => ({ name: label(f), sub: "= " + fmt(raw[i]), v: shap.values[i] }))
-    .sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
-  const max = Math.max(...rows.map((r) => Math.abs(r.v)));
-  $("#shap-chart").innerHTML = barChart(rows, max, 3);
-  const out = shap.base + shap.values.reduce((a, b) => a + b, 0);
-  $("#shap-foot").innerHTML = `
-    <span>Base value E[f(x)] <b>${shap.base.toFixed(3)}</b> (p ${sigmoid(shap.base).toFixed(3)})</span>
-    <span>Sum of SHAP <b>${sgn(out - shap.base)}</b></span>
-    <span>Output f(x) <b>${out.toFixed(3)}</b> (p ${prob.toFixed(3)})</span>`;
+function renderShapBars({ shap }) {
+  const rows = model.features.map((f, i) => ({ name: label(f), v: shap.values[i] })).sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
+  $("#shap-bars").innerHTML = barChart(rows, Math.abs(rows[0].v), 2);
 }
 
 function renderLime({ lime }) {
